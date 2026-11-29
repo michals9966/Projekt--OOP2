@@ -26,7 +26,9 @@ def get_cart() -> ShoppingCart:
 def main() -> None:
     st.set_page_config(page_title="poByku - Kiosk", layout="wide")
     st.title("Burgerownia poByku")
-    st.caption("Etap 2: menu, dodawanie/usuwanie z koszyka, wartość zamówienia")
+    st.caption(
+        "Etap 2: menu, dodawanie/usuwanie z koszyka, wartość zamówienia"
+    )
 
     menu = get_menu()
     cart = get_cart()
@@ -59,7 +61,8 @@ def main() -> None:
             for idx, entry in enumerate(entries):
                 col1, col2 = st.columns([3, 1])
                 with col1:
-                    st.write(f"{entry.item.name} — {entry.item.price.format_pln()}")
+                    price = entry.item.price.format_pln()
+                    st.write(f"{entry.item.name} — {price}")
                 with col2:
                     if st.button("Usuń", key=f"remove_{idx}"):
                         cart.remove_item_at(idx)

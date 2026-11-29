@@ -6,7 +6,13 @@ from .money import Money
 
 
 class MenuItemFactory(MenuItemCreator):
-    def create(self, item_id: str, name: str, category: str, price_pln: str) -> MenuItem:
+    def create(
+        self,
+        item_id: str,
+        name: str,
+        category: str,
+        price_pln: str,
+    ) -> MenuItem:
         if not item_id or not name or not category:
             raise ValueError("Item id, name and category must be provided")
         price = Money.from_str(price_pln)

@@ -1,0 +1,407 @@
+================================================================================
+RAPORT ZGODNOŚCI PROJEKTU Z WYMAGANIAMI — ETAP 2
+================================================================================
+Projekt:        poByku — system zamówień w lokalu gastronomicznym
+Repozytorium:   Projekt--OOP2
+Data analizy:   2026-11-29
+Aktualizacja:   2026-11-29 (sekcja 0; stan po reorganizacji dokumentacji)
+Zakres:         DOC/etapy/etap_2_wymagania.txt (48 linii)
+
+Sprawdzone materiały:
+  - kod: pobyku/domain/*.py, pobyku/ui/app.py
+  - testy: tests/*.py
+  - dokumentacja: README.md (root), DOC/ARCHITECTURE.md, DOC/WORK_PLAN.md,
+    DOC/CHANGELOG.md, requirements.txt, .gitignore, .gitattributes
+  - archiwum: Etap_2/E2_Studzinski_Michal_167043.zip (kopia referencyjna
+    kolegi, nie archiwum oddaniowe)
+  - sprawozdanie: Sprawozdanie.pdf (root repo, 6 stron, w tym rozdział 2)
+
+Użyte metody weryfikacji:
+  - przegląd kodu i dokumentacji,
+  - uruchomienie testów: python3 -m pytest -q  ->  10 passed,
+  - test dymny GUI: streamlit run pobyku/ui/app.py (tryb headless) -> HTTP 200,
+  - sprawdzenie archiwum referencyjnego i tekstu/obrazów w PDF,
+  - weryfikacja reguły export-ignore przez git archive / git check-attr.
+
+
+================================================================================
+0. STATUS AKTUALIZACJI (2026-11-29)
+================================================================================
+Po audycie poprawiono:
+  [POPRAWIONE] 3.1 — usunięto „sums: Money” z diagramu UML (str. 4 PDF).
+  [POPRAWIONE] 3.2 — Money: ROUND_HALF_UP we from_str, __add__, __sub__, __mul__.
+  [POPRAWIONE] 3.3 — 0 linii > 79 znaków (wcześniej 12).
+  [POPRAWIONE] 3.4 — usunięto nieużywane importy z tests/test_menu.py.
+
+Weryfikacja po zmianach:
+  - pytest: 10 passed,
+  - compileall: OK,
+  - długość linii: 0 przekroczeń 79 znaków,
+  - zaokrąglanie: 1.10 + 2.20 = 3.30; from_str("1.005") = 1.01,
+  - Sprawozdanie.pdf (root repo): MD5 345acbc563eee811426ae7623fb7be93
+    (taki sam jak poprawiony PDF w kopii referencyjnej ZIP).
+
+Dokumentacja i pakowanie (2026-11-29):
+  [POPRAWIONE] Uporządkowano dokumentację: DOC/ARCHITECTURE.md,
+               DOC/CHANGELOG.md, DOC/WORK_PLAN.md; materiały etapu w
+               DOC/etapy/. W root pozostały README.md, Sprawozdanie.pdf,
+               requirements.txt, .gitignore, kod i testy.
+  [POPRAWIONE] README.md: sekcja „Dokumentacja” bez wewnętrznego DOC/etapy.
+  [POPRAWIONE] DOC/ARCHITECTURE.md: drzewo struktury bez DOC/etapy.
+  [POPRAWIONE] DOC/CHANGELOG.md: wpisy per commit (m.in. e2ee5c4, 865201c).
+  [POPRAWIONE] Dodano .gitattributes z DOC/etapy export-ignore oraz
+               DOC/etapy/** export-ignore.
+  [INFO] Etap_2/E2_...zip to kopia referencyjna kolegi, nie archiwum
+         oddaniowe. Finalny ZIP powstanie z GitHuba po commit+push.
+
+Weryfikacja dokumentacji i pakowania:
+  - git archive nie zawiera DOC/etapy, a zawiera DOC/ARCHITECTURE.md,
+    DOC/CHANGELOG.md i DOC/WORK_PLAN.md,
+  - git check-attr: DOC/etapy/... -> export-ignore: set.
+
+Nadal otwarte: 3.5-3.7 i 3.9-3.10 (szczegóły w sekcji 3; 3.8 rozwiązane).
+Uwaga: finalny ZIP z GitHuba trzeba pobrać po commit+push i zmienić nazwę
+na E2_Nazwisko_Imie_numer.zip (GitHub nazywa archiwum Projekt--OOP2-main.zip).
+Raport jest materiałem wewnętrznym (DOC/etapy) i nie trafia do tego ZIP-a.
+
+
+================================================================================
+1. WYNIK OGÓLNY
+================================================================================
+Projekt SPEŁNIA wymagania funkcjonalne i formalne etapu 2. Nie stwierdzono
+braków blokujących oddanie etapu.
+
+Wykryto 6 uwag technicznych: 4 poprawiono (3.1-3.4), 2 pozostają opcjonalne
+(3.5-3.6); dodatkowo 4 uwagi procesowe/weryfikacyjne (3.7-3.10). Żadna z
+nich nie dyskwalifikuje projektu. Uporządkowano też dokumentację i sposób
+pakowania.
+
+Ocena skrócona:
+  - Wymagania funkcjonalne (menu, GUI, koszyk, kwoty):        SPEŁNIONE
+  - Wzorce i architektura (fabryka, separacja logiki):        SPEŁNIONE
+  - SOLID:                                                    STOSOWANY (oznaczenia w kodzie — wymóg wersji końcowej)
+  - Testy jednostkowe (10 testów, wszystkie przechodzą):      SPEŁNIONE
+  - README i requirements.txt:                                SPEŁNIONE
+  - Nazwy angielskie / PEP 8:                                 SPEŁNIONE (0 linii > 79 znaków)
+  - Sprawozdanie, rozdział 2:                                 SPEŁNIONE (UML zgodny z kodem)
+  - Dokumentacja w repo:                                      SPEŁNIONE (DOC/ + README)
+  - Archiwum ZIP:                                             SPEŁNIONE (finalny ZIP z GitHuba; DOC/etapy wykluczone)
+
+
+================================================================================
+2. CHECKLISTA WYMAGAŃ
+================================================================================
+Legenda: [OK] spełnione | [UWAGA] spełnione z drobnym zastrzeżeniem |
+         [DO POTWIERDZENIA] nie da się zweryfikować na podstawie repozytorium
+
+--- 2.1 Funkcje aplikacji -----------------------------------------------------
+
+[OK] Menu z co najmniej 3 kategoriami i co najmniej 5 daniami łącznie;
+     każde danie ma nazwę i cenę.
+     Dowód: pobyku/domain/menu_repository.py (lista data) — 14 pozycji w 4 kategoriach
+     (Burgery 5, Dodatki 3, Napoje 3, Sosy 3). Każda pozycja ma id, nazwę,
+     kategorię i cenę. Potwierdzone uruchomieniowo:
+       kategorie: ['Burgery', 'Dodatki', 'Napoje', 'Sosy'] -> 4
+       razem pozycji: 14
+     Test: tests/test_menu.py::test_menu_has_required_categories_and_items.
+
+[OK] Wybór kategorii i dania w interfejsie graficznym.
+     Dowód: pobyku/ui/app.py:38-51 — selectbox kategorii oraz lista dań
+     w wybranej kategorii z przyciskiem „Dodaj” przy każdym daniu.
+     Interfejs jest graficzny (Streamlit), aplikacja odpowiada HTTP 200.
+
+[OK] Koszyk: dodawanie i usuwanie pozycji, lista pozycji z cenami,
+     wartość koszyka.
+     Dowód: pobyku/domain/cart.py:15-39 (add_item, remove_item_at,
+     get_entries, get_total, is_empty) oraz pobyku/ui/app.py:53-69
+     (lista pozycji z cenami, przycisk „Usuń”, wartość koszyka).
+
+[OK] Kwoty liczone dokładnie, bez błędów zaokrągleń (bez float).
+     Dowód: pobyku/domain/money.py — klasa Money na Decimal,
+     kwantyzacja do 0.01 z ROUND_HALF_UP we wszystkich operacjach;
+     brak użycia float w całym projekcie (grep: brak). Test dokładności:
+     tests/test_cart.py:29-33 (1.10 + 2.20 == 3.30).
+
+--- 2.2 Wzorce i architektura -------------------------------------------------
+
+[OK] Fabryka — tworzenie dań; kod interfejsu nie tworzy dań bezpośrednio
+     przez konstruktory.
+     Dowód: pobyku/domain/interfaces.py (MenuItemCreator),
+     pobyku/domain/menu_factory.py (MenuItemFactory),
+     pobyku/domain/menu_repository.py (repozytorium używa fabryki).
+     W pobyku/ui/app.py NIE ma wywołania konstruktora MenuItem()
+     (grep: brak); UI dostaje dania z katalogu przez create_default_catalog().
+     Wariant: Simple Factory ukryta za kontraktem ABC — dopuszczalny
+     („Wariant wzorca wybierasz sam”).
+
+[OK] Logika oddzielona od interfejsu — menu, dania i koszyk niezależne od
+     biblioteki interfejsu; UI tylko wyświetla dane i wywołuje metody.
+     Dowód: pakiet pobyku/domain/ nie importuje streamlit (grep: brak).
+     UI importuje wyłącznie interfejsy i funkcje z services
+     (pobyku/ui/app.py:10-11) i operuje na MenuCatalog / ShoppingCart.
+
+[UWAGA] Zasady SOLID stosowane od początku; w wersji końcowej trzeba je
+     wskazać w kodzie.
+     Stan: zasady są realnie stosowane i opisane w sprawozdaniu oraz
+     DOC/ARCHITECTURE.md (SRP, OCP, DIP, ISP, LSP). W samym kodzie nie ma
+     jednak komentarzy/oznaczeń wskazujących konkretne zasady SOLID.
+     Wymóg dotyczy „końcowej wersji projektu”, więc na etapie 2 nie
+     blokuje zaliczenia — do uzupełnienia w kolejnych etapach.
+
+--- 2.3 Testy jednostkowe -----------------------------------------------------
+
+[OK] Co najmniej 6 testów logiki, m.in. fabryka i koszyk, w tym przypadki
+     błędne; każdy test sprawdza konkretny wynik; wszystkie przechodzą.
+     Dowód: 10 testów w 3 plikach:
+       - tests/test_menu_factory.py — 3 testy (poprawne tworzenie,
+         odrzucenie ceny ujemnej, odrzucenie pustej nazwy),
+       - tests/test_menu.py — 3 testy (kategorie/pozycje, filtrowanie,
+         własne repozytorium),
+       - tests/test_cart.py — 4 testy (dodanie i suma, usunięcie po
+         indeksie, dokładność dziesiętna, nieprawidłowy indeks).
+     Przypadki błędne: tests/test_menu_factory.py:16-25,
+     tests/test_cart.py:36-39.
+     Wynik uruchomienia: `10 passed in 0.02s`.
+     Uwaga kosmetyczna: testy negatywne sprawdzają tylko typ wyjątku
+     (bez komunikatu) — to nadal konkretny wynik, wymóg spełniony.
+
+--- 2.4 README i zależności ---------------------------------------------------
+
+[OK] README.md zawiera imię, nazwisko i numer albumu wszystkich osób oraz
+     polecenia instalacji, uruchomienia i testów.
+     Dowód: README.md — Piotr Mazur 168057, Robert Kusz 167010,
+     Michał Studziński 167043; pip install -r requirements.txt;
+     streamlit run pobyku/ui/app.py; pytest.
+     Dodatkowo sekcja „Dokumentacja” linkuje DOC/ARCHITECTURE.md,
+     DOC/WORK_PLAN.md i DOC/CHANGELOG.md (bez wewnętrznego DOC/etapy).
+
+[OK] Plik z listą zależności (requirements.txt).
+     Dowód: requirements.txt — streamlit>=1.30.0, pytest>=7.4.0.
+
+[OK] Nazwy klas i metod po angielsku, styl zgodny z PEP 8.
+     Nazwy klas/metod: TAK (MenuItem, MenuItemFactory, ShoppingCart,
+     get_total, add_item itd.).
+     PEP 8: poprawione 2026-11-29 — 0 linii > 79 znaków (wcześniej 12)
+     oraz usunięte nieużywane importy w tests/test_menu.py.
+     Poza tym brak tabulatorów i spacji na końcach linii.
+
+--- 2.5 Sprawozdanie — rozdział 2 --------------------------------------------
+
+[OK] Diagram klas (UML) logiki aplikacji.
+     Dowód: Sprawozdanie.pdf, str. 4, Rysunek 1 (osadzony obraz UML);
+     plik w root repo: Sprawozdanie.pdf.
+     Poprawione 2026-11-29: usunięto nieistniejące pole CartEntry
+     „sums: Money” — diagram jest zgodny z kodem (pkt 3.1).
+
+[OK] Fabryka w projekcie — wariant, role klas, sposób dodania nowego dania
+     lub kategorii.
+     Dowód: Sprawozdanie.pdf, str. 4-5 — opis Simple Factory,
+     MenuItemCreator, MenuItemFactory, DefaultMenuRepository, MenuItem
+     oraz rozszerzalności o nowe danie/kategorię.
+
+[OK] Oddzielenie logiki od interfejsu — podział kodu i sposób korzystania
+     z logiki przez interfejs.
+     Dowód: Sprawozdanie.pdf, str. 5 — opis warstw domain/ui/tests oraz
+     kontraktów MenuCatalog i ShoppingCart.
+
+[OK] Decyzje projektowe z uzasadnieniem i alternatywami.
+     Dowód: Sprawozdanie.pdf, str. 5-6 — Decimal vs float vs grosze (int),
+     podział na moduły vs jeden plik, DI, ABC, struktura koszyka.
+
+[OK] Zrzuty ekranu — aplikacja z menu i koszykiem oraz wynik testów.
+     Dowód: Sprawozdanie.pdf, str. 6 — Rysunek 2 (UI z koszykiem i sumą
+     36.00 zł) i Rysunek 3 (pytest: 10 passed).
+
+[OK] Opisy dotyczą konkretnego kodu, a nie ogólnych definicji wzorców.
+     Dowód: rozdział 2 odnosi się do konkretnych klas, plików i metod
+     projektu (np. DefaultMenuRepository.get_items(), Money.from_str).
+
+--- 2.6 Oddanie etapu / archiwum ZIP ------------------------------------------
+
+[INFO] Etap_2/E2_Studzinski_Michal_167043.zip to kopia referencyjna kolegi,
+     użyta tylko do sprawdzenia i naniesienia poprawek. Nie jest to
+     archiwum oddaniowe; ma starszy kod i starszą strukturę katalogów.
+
+[OK] Finalne archiwum będzie pobrane z GitHuba po commit+push.
+     Wymaga zmiany nazwy pobranego pliku (GitHub daje Projekt--OOP2-main.zip)
+     na E2_Nazwisko_Imie_numer.zip, bez polskich znaków.
+
+[OK] Zawartość finalnego ZIP: kod aplikacji, testy, README.md,
+     requirements.txt, Sprawozdanie.pdf oraz DOC/ARCHITECTURE.md,
+     DOC/CHANGELOG.md i DOC/WORK_PLAN.md.
+     Dowód: .gitattributes z regułą export-ignore wyklucza wewnętrzny
+     katalog DOC/etapy z archiwum git archive / ZIP z GitHuba.
+
+[OK] Brak środowiska wirtualnego i plików tymczasowych w finalnym ZIP.
+     Dowód: GitHub pomija pliki ignorowane (__pycache__, *.pyc,
+     .pytest_cache, venv/env); DOC/etapy jest dodatkowo export-ignored.
+
+[DO POTWIERDZENIA] Naniesienie poprawek do rozdziału 1 z uwag do etapu 1
+     (jeśli koncepcja się zmieniła).
+     Brak w repozytorium uwag z etapu 1, więc nie można tego zweryfikować.
+     Rozdział 1 w PDF istnieje i wygląda spójnie z etapem 2.
+
+
+================================================================================
+3. LISTA USTALEŃ I RZECZY DO POPRAWY (szczegóły)
+================================================================================
+Priorytety: [ŚREDNI] warto poprawić przed oddaniem; [NISKI] kosmetyka;
+            [INFO] wymóg przyszły/procesowy.
+Status:     [POPRAWIONE] rozwiązane 2026-11-29 | [ROZWIĄZANE] | [OTWARTE] do decyzji.
+
+--- 3.1 [ŚREDNI] Rozbieżność diagramu UML z kodem: CartEntry.sums -----------
+Gdzie: Sprawozdanie.pdf, str. 4 (Rysunek 1) vs pobyku/domain/cart.py:10-12.
+Problem: na diagramie klasa CartEntry ma dwa pola: „- item: MenuItem” oraz
+         „- sums: Money”. W kodzie CartEntry ma tylko pole „item”.
+         Dodatkowo diagram nie pokazuje podkreśleń pól prywatnych
+         (_items, _entries, _item_creator) — to kosmetyka.
+Propozycja: usunąć „sums: Money” z diagramu albo (jeśli pole ma istnieć)
+            dodać je do kodu i wykorzystać w get_total(). Rekomendowane
+            pierwsze rozwiązanie — kod jest poprawny i prostszy.
+STATUS: [POPRAWIONE 2026-11-29] Usunięto „sums: Money” z diagramu
+        (str. 4 PDF); poprawiony plik jest w root repo jako
+        Sprawozdanie.pdf oraz w kopii referencyjnej ZIP.
+
+--- 3.2 [NISKI] Niespójny tryb zaokrąglania w Money ---------------------------
+Gdzie: pobyku/domain/money.py (pierwotnie from_str vs __add__/__sub__/__mul__).
+Problem: from_str() używa ROUND_HALF_UP, a __add__/__sub__/__mul__ wywołują
+         quantize() bez parametru rounding, więc stosowany jest domyślny
+         ROUND_HALF_EVEN. Sprawozdanie (str. 5) mówi ogólnie o ROUND_HALF_UP.
+         Przy kwotach już zaokrąglonych do 2 miejsc praktycznie nie powoduje
+         to błędu, ale jest niespójne.
+Propozycja: dodać rounding=ROUND_HALF_UP w __add__/__sub__/__mul__ albo
+            doprecyzować opis w sprawozdaniu.
+STATUS: [POPRAWIONE 2026-11-29] Dodano rounding=ROUND_HALF_UP w
+        __add__, __sub__ i __mul__; wszystkie operacje Money są spójne.
+
+--- 3.3 [NISKI] Przekroczenia długości linii (PEP 8, limit 79 znaków) ---------
+Gdzie (stan przed poprawką, 12 linii):
+  pobyku/domain/__init__.py:2          (82)
+  pobyku/domain/interfaces.py:12       (89)
+  pobyku/domain/menu_factory.py:9      (89)
+  pobyku/domain/menu_repository.py:20  (81)
+  pobyku/domain/menu_repository.py:23  (90)
+  pobyku/domain/money.py:13            (86)
+  pobyku/domain/services.py:4          (82)
+  pobyku/domain/services.py:14         (98)
+  pobyku/domain/services.py:18         (84)
+  pobyku/ui/app.py:29                  (80)
+  pobyku/ui/app.py:62                  (84)
+  tests/test_menu.py:42                (86)
+Propozycja: złamać długie linie (argumenty funkcji, importy, f-stringi).
+Uwaga: jeśli prowadzący akceptuje limit 88/100 (np. Black), problem jest
+       dyskusyjny — wymóg mówi jednak wprost o PEP 8.
+STATUS: [POPRAWIONE 2026-11-29] Wszystkie linie mają <= 79 znaków
+        (weryfikacja awk: 0 przekroczeń).
+
+--- 3.4 [NISKI] Nieużywane importy w testach ----------------------------------
+Gdzie: tests/test_menu.py (pierwotne importy).
+Problem: importy MenuItemCreator oraz MenuItem nie są używane
+         (używany jest MenuRepository i MenuItemFactory).
+Propozycja: usunąć nieużywane importy (czystość + narzędzia typu flake8).
+STATUS: [POPRAWIONE 2026-11-29] Usunięto nieużywane importy
+        MenuItemCreator i MenuItem.
+
+--- 3.5 [NISKI] Nieprecyzyjny typ zwracany w interfejsie ----------------------
+Gdzie: pobyku/domain/interfaces.py:46.
+Problem: ShoppingCart.get_entries() ma adnotację „-> list” bez typu elementu,
+         podczas gdy Cart zwraca list[CartEntry]. Ograniczenie jest znane
+         i opisane w DOC/ARCHITECTURE.md (pkt 8), ale to luka w typowaniu.
+Propozycja: docelowo użyć list["CartEntry"] z TYPE_CHECKING lub wydzielić
+            CartEntry do osobnego modułu, aby uniknąć cyklicznego importu.
+STATUS: [OTWARTE/OPCJONALNE] Nie blokuje etapu 2.
+
+--- 3.6 [NISKI] Walidacja w fabryce nie obejmuje białych znaków i formatu ceny
+Gdzie: pobyku/domain/menu_factory.py:10-12.
+Problem: warunek „not item_id / not name / not category” przepuszcza ciągi
+         złożone wyłącznie ze spacji (np. "   "). Dodatkowo niepoprawny
+         format ceny (np. "abc" lub "32,00") powoduje decimal.InvalidOperation
+         zamiast czytelnego ValueError.
+Propozycja: stosować .strip() przy walidacji i opakować konwersję ceny
+            w try/except InvalidOperation -> ValueError z komunikatem.
+STATUS: [OTWARTE/OPCJONALNE] Nie blokuje etapu 2.
+
+--- 3.7 [INFO] SOLID nie jest wskazany w kodzie --------------------------------
+Gdzie: cały kod źródłowy.
+Problem: zasady są stosowane i opisane w dokumentacji, ale w kodzie brak
+         oznaczeń/komentarzy typu „SRP: ...”, „DIP: ...”. Wymóg wskazania
+         w kodzie dotyczy końcowej wersji projektu, więc na etapie 2 jest
+         to informacja na przyszłość.
+Propozycja: w kolejnym etapie dodać krótkie komentarze przy klasach/metodach
+            wskazujące realizowaną zasadę SOLID.
+
+--- 3.8 [INFO/PROCES] Pliki tymczasowe i pakowanie z GitHuba ----------------
+Gdzie: pobyku/__pycache__, pobyku/domain/__pycache__, tests/__pycache__,
+       .pytest_cache (lokalnie; nie trafiają do ZIP z GitHuba).
+Problem: ręczne pakowanie klona może przypadkowo dołączyć cache.
+Rozwiązanie: finalny ZIP pobierać z GitHuba po commit+push; GitHub pomija
+             pliki ignorowane, a DOC/etapy jest wykluczone przez
+             .gitattributes (export-ignore).
+STATUS: [ROZWIĄZANE/INFO] Nie trzeba ręcznie usuwać plików tymczasowych.
+
+--- 3.9 [INFO/PROCES] Archiwa pozostałych członków zespołu --------------------
+Problem: Etap_2/E2_Studzinski_Michal_167043.zip to kopia referencyjna;
+         brak finalnych archiwów wszystkich członków.
+Propozycja: po commit+push każdy członek pobiera ZIP z GitHuba, zmienia
+            nazwę na E2_Nazwisko_Imie_numer.zip i wgrywa identyczną
+            zawartość, zgodnie z pkt 4 wymagań.
+
+--- 3.10 [DO POTWIERDZENIA] Poprawki rozdziału 1 z uwag do etapu 1 ------------
+Problem: brak materiałów z uwagami do etapu 1, więc nie da się potwierdzić,
+         że zostały naniesione.
+Propozycja: zweryfikować ręcznie, czy rozdział 1 uwzględnia uwagi prowadzącego.
+
+
+================================================================================
+4. MOCNE STRONY PROJEKTU (stan po poprawkach)
+================================================================================
+- Poprawny, czytelny podział na warstwę domenową i UI; domena bez Streamlit.
+- Klasa Money oparta na Decimal — wymóg dokładnych kwot spełniony
+  i dodatkowo pokryty testem (1.10 + 2.20 = 3.30).
+- Spójny ROUND_HALF_UP we wszystkich operacjach Money.
+- Fabryka ukryta za kontraktem ABC; UI nie tworzy dań bezpośrednio.
+- Wstrzykiwanie zależności przez konstruktory i funkcje w services.py.
+- Niemutowalne obiekty wartości (frozen dataclass) dla Money, MenuItem,
+  CartEntry.
+- 10 testów (powyżej wymaganych 6), wszystkie przechodzą.
+- README kompletny; requirements.txt obecny.
+- Kod zgodny z PEP 8 w zakresie długości linii (0 linii > 79 znaków).
+- Sprawozdanie zawiera rozdziały 1-2, UML, opis fabryki i separacji,
+  decyzje projektowe oraz dwa zrzuty ekranu (UI + pytest).
+- Poprawione sprawozdanie jest w root repozytorium: Sprawozdanie.pdf.
+- Dokumentacja uporządkowana w DOC/; README linkuje publiczne dokumenty.
+- CHANGELOG prowadzony per commit (wpisy dla e2ee5c4, 865201c i pending).
+- DOC/etapy pozostaje śledzone, ale jest wykluczone z ZIP-a z GitHuba
+  przez .gitattributes (export-ignore).
+- Finalny ZIP z GitHuba jest czysty (bez cache/venv) i wymaga tylko
+  zmiany nazwy na E2_Nazwisko_Imie_numer.zip.
+- Aplikacja uruchamia się poleceniem z README (test dymny: HTTP 200).
+
+
+================================================================================
+5. PODSUMOWANIE
+================================================================================
+Wymagania etapu 2: SPEŁNIONE.
+Liczba uwag: 6 technicznych — 4 poprawione (3.1-3.4), 2 opcjonalne otwarte
+(3.5-3.6); 4 procesowe/weryfikacyjne — 1 rozwiązane (3.8), 3 otwarte
+(3.7, 3.9-3.10).
+Uwagi blokujące oddanie: BRAK.
+Dokumentacja i pakowanie: uporządkowane; DOC/etapy jest śledzone, ale
+wykluczone z ZIP-a z GitHuba przez export-ignore.
+
+Status rekomendowanych działań:
+  1. [ZROBIONE 2026-11-29] Diagram UML bez CartEntry.sums — pkt 3.1.
+  2. [ZROBIONE 2026-11-29] ROUND_HALF_UP we wszystkich operacjach Money —
+     pkt 3.2.
+  3. [ZROBIONE 2026-11-29] PEP 8 (0 linii > 79) i importy — pkt 3.3-3.4.
+  4. [ZROBIONE 2026-11-29] Reorganizacja DOC/, README, ARCHITECTURE,
+     CHANGELOG i .gitattributes — sekcja 0.
+  5. [OTWARTE/OPCJONALNE] Typ get_entries() i walidacja fabryki —
+     pkt 3.5-3.6.
+  6. [OTWARTE] Commit+push, pobranie ZIP z GitHuba i zmiana nazwy, archiwa
+     pozostałych osób, poprawki rozdziału 1 — pkt 2.6 i 3.9-3.10.
+  7. Po commicie: podmienić `(pending)` w DOC/CHANGELOG.md na hash.
+
+================================================================================
+KONIEC RAPORTU
+================================================================================

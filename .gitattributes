@@ -1,0 +1,4 @@
+# Pliki pozostają śledzone w repozytorium, ale są pomijane w archiwach
+# generowanych przez `git archive` oraz w ZIP-ie pobieranym z GitHuba.
+DOC/etapy export-ignore
+DOC/etapy/** export-ignore

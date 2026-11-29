@@ -10,20 +10,32 @@ class Money:
 
     @staticmethod
     def from_str(value: str) -> "Money":
-        return Money(Decimal(value).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+        amount = Decimal(value).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
+        return Money(amount)
 
     @staticmethod
     def zero() -> "Money":
         return Money(Decimal("0.00"))
 
     def __add__(self, other: "Money") -> "Money":
-        return Money((self.amount + other.amount).quantize(Decimal("0.01")))
+        amount = (self.amount + other.amount).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
+        return Money(amount)
 
     def __sub__(self, other: "Money") -> "Money":
-        return Money((self.amount - other.amount).quantize(Decimal("0.01")))
+        amount = (self.amount - other.amount).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
+        return Money(amount)
 
     def __mul__(self, count: int) -> "Money":
-        return Money((self.amount * Decimal(count)).quantize(Decimal("0.01")))
+        amount = (self.amount * Decimal(count)).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
+        return Money(amount)
 
     def __lt__(self, other: "Money") -> bool:
         return self.amount < other.amount

@@ -26,10 +26,13 @@ UI komunikuje się z domeną tylko przez funkcje z `services` oraz przez abstrak
 ```
 Projekt--OOP2/
 ├── README.md                  # Autorzy, instrukcja instalacji i uruchomienia
-├── ARCHITECTURE.md            # Ten dokument
-├── CHANGELOG.md               # Historia commitów
+├── Sprawozdanie.pdf           # Sprawozdanie z etapu 2 (rozdziały 1-2)
 ├── requirements.txt           # streamlit>=1.30.0, pytest>=7.4.0
 ├── .gitignore                 # Cache Pythona, wyniki budowania i środowiska wirtualne
+├── DOC/
+│   ├── ARCHITECTURE.md        # Ten dokument
+│   ├── CHANGELOG.md           # Historia commitów
+│   └── WORK_PLAN.md           # Plan pracy zespołu
 ├── pobyku/
 │   ├── __init__.py            # Pusty znacznik pakietu
 │   ├── domain/

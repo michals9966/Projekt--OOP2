@@ -1,5 +1,10 @@
 from .cart import Cart, CartEntry
-from .interfaces import MenuCatalog, MenuItemCreator, MenuRepository, ShoppingCart
+from .interfaces import (
+    MenuCatalog,
+    MenuItemCreator,
+    MenuRepository,
+    ShoppingCart,
+)
 from .menu import Menu
 from .menu_factory import MenuItemFactory
 from .menu_item import MenuItem

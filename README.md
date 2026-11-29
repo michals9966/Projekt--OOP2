@@ -19,3 +19,9 @@ streamlit run pobyku/ui/app.py
 ```bash
 pytest
 ```
+
+## Dokumentacja
+- `Sprawozdanie.pdf` — sprawozdanie z etapu 2 (rozdziały 1–2)
+- `DOC/ARCHITECTURE.md` — architektura i decyzje projektowe
+- `DOC/WORK_PLAN.md` — plan pracy zespołu
+- `DOC/CHANGELOG.md` — historia zmian

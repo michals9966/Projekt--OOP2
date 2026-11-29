@@ -1,6 +1,5 @@
-from pobyku.domain.interfaces import MenuItemCreator, MenuRepository
+from pobyku.domain.interfaces import MenuRepository
 from pobyku.domain.menu_factory import MenuItemFactory
-from pobyku.domain.menu_item import MenuItem
 from pobyku.domain.services import create_default_catalog
 
 
@@ -39,5 +38,8 @@ def test_menu_can_use_custom_repository():
 
     menu = Menu(FakeRepository(items))
     assert menu.get_categories() == ["TestCat"]
-    assert [item.id for item in menu.get_items_by_category("TestCat")] == ["t1", "t2"]
+    item_ids = [
+        item.id for item in menu.get_items_by_category("TestCat")
+    ]
+    assert item_ids == ["t1", "t2"]
     assert menu.get_item_by_id("t1").name == "Test 1"

@@ -9,7 +9,13 @@ from .money import Money
 
 class MenuItemCreator(ABC):
     @abstractmethod
-    def create(self, item_id: str, name: str, category: str, price_pln: str) -> MenuItem:
+    def create(
+        self,
+        item_id: str,
+        name: str,
+        category: str,
+        price_pln: str,
+    ) -> MenuItem:
         raise NotImplementedError
 
 

@@ -1,0 +1,48 @@
+Etap 2: Menu i koszyk
+System zamówień w lokalu gastronomicznym
+
+Programowanie obiektowe II · projekt semestralny
+
+1. Zakres etapu
+Etap 2 jest kontynuacją etapu 1: powstaje pierwsza działająca wersja aplikacji, zgodna z koncepcją i technologią zadeklarowanymi w rozdziale 1 sprawozdania. Po tym etapie klient przegląda menu, dodaje dania do koszyka, usuwa je i widzi wartość zamówienia. Najpierw nanieś w rozdziale 1 poprawki z uwag do etapu 1.
+
+Sposób realizacji, nazwy klas, podział na pliki i wygląd interfejsu są Twoją decyzją.
+
+2. Wymagania
+Funkcje aplikacji
+Menu z co najmniej 3 kategoriami i co najmniej 5 daniami łącznie; każde danie ma co najmniej nazwę i cenę.
+Wybór kategorii i dania w interfejsie graficznym.
+Koszyk: dodawanie i usuwanie pozycji, lista pozycji z cenami, wartość koszyka.
+Kwoty liczone dokładnie, bez błędów zaokrągleń. Zwykłe liczby zmiennoprzecinkowe (np. float) dają wyniki w rodzaju 1.10 + 2.20 = 3.3000000000000003 — trzeba dobrać odpowiedni typ lub sposób zapisu kwot.
+Wzorce i architektura
+Fabryka — tworzenie dań. Kod interfejsu nie tworzy dań bezpośrednio przez ich konstruktory. Wariant wzorca wybierasz sam.
+Logika oddzielona od interfejsu — menu, dania i koszyk to klasy niezależne od biblioteki interfejsu; kod interfejsu tylko wyświetla dane i wywołuje metody tych klas.
+Zasady SOLID stosuje się od początku — w końcowej wersji projektu trzeba je wskazać w kodzie.
+Testy jednostkowe
+Co najmniej 6 testów logiki, sprawdzających m.in. tworzenie dań przez fabrykę i działanie koszyka, w tym przypadki błędne. Każdy test sprawdza konkretny wynik, a nie tylko to, że kod nie zgłasza błędu. Wszystkie testy przechodzą.
+
+README i zależności
+Plik README.md zawiera imię, nazwisko i numer albumu autora (w zespole — wszystkich osób) oraz polecenia instalacji zależności, uruchomienia aplikacji i uruchomienia testów.
+Plik z listą zależności (w Pythonie requirements.txt).
+Nazwy klas i metod po angielsku, styl zgodny z konwencją języka (w Pythonie PEP 8).
+3. Sprawozdanie — rozdział 2
+Dopisz rozdział 2 „Menu i koszyk”, a w rozdziale 1 nanieś poprawki (jeśli koncepcja się zmieniła — zaktualizuj ją).
+
+Diagram klas (UML) logiki aplikacji.
+Fabryka w projekcie — wybrany wariant, role klas, co trzeba zmienić, żeby dodać nowe danie lub kategorię.
+Oddzielenie logiki od interfejsu — jak podzielono kod i jak interfejs korzysta z logiki.
+Decyzje projektowe — najważniejsze wybory tego etapu (np. zapis kwot, podział na moduły), z uzasadnieniem i informacją, jakie inne rozwiązania rozważano.
+Zrzuty ekranu — aplikacja z menu i koszykiem, wynik testów.
+Opisy dotyczą Twojego kodu, a nie ogólnych definicji wzorców.
+
+4. Oddanie etapu
+📦 Co wgrać na platformę
+Jedno archiwum ZIP o nazwie E2_Nazwisko_Imie_numeralbumu.zip (bez polskich znaków), zawierające:
+
+kod aplikacji, uruchamiany poleceniem z README.md,
+testy — co najmniej 6, wszystkie przechodzące,
+README.md i plik z listą zależności,
+sprawozdanie.pdf z rozdziałami 1–2.
+Bez środowiska wirtualnego i plików tymczasowych.
+
+W zespole każda osoba wgrywa archiwum sama, nazwane własnymi danymi; zawartość jest u wszystkich identyczna.
