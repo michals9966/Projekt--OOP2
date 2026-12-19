@@ -4,6 +4,7 @@ __pycache__/
 
 # Test and tool caches
 .pytest_cache/
+order_history.txt
 
 # Virtual environments
 .venv/

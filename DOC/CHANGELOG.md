@@ -1,35 +1,71 @@
 # Historia zmian
 
-Wszystkie istotne zmiany w projekcie, jeden wpis na commit, od najnowszego.
+Wszystkie istotne zmiany w projekcie, jeden wpis na etap/zmianę, od najnowszego.
 
-## 2026-11-29 - `(pending)` - Poprawki po audycie etapu 2 i reorganizacja dokumentacji
+## 2026-12-19 - Audyt 4 filarów OOP i SOLID
 
-Autor: PeterM-7
+Autor: zespół poByku
 
-- Przeniesiono dokumentację do `DOC/`: `ARCHITECTURE.md`, `CHANGELOG.md`, `WORK_PLAN.md`; wymagania i raport zgodności przeniesiono do `DOC/etapy/`. W katalogu głównym pozostały `README.md`, `Sprawozdanie.pdf`, `requirements.txt`, `.gitignore`, kod i testy.
-- Dodano `.gitattributes` z regułą `DOC/etapy export-ignore`: materiały etapu pozostają w repozytorium, ale nie trafiają do ZIP-a pobieranego z GitHuba.
-- Dodano `Sprawozdanie.pdf` (Etap 2) z poprawionym diagramem UML — usunięto nieistniejące pole `CartEntry.sums`.
-- `Money`: ujednolicono zaokrąglanie `ROUND_HALF_UP` w `from_str()`, `__add__`, `__sub__` i `__mul__`.
-- Poprawki PEP 8: złamano 12 linii dłuższych niż 79 znaków i usunięto nieużywane importy z `tests/test_menu.py`.
-- `README.md`: dodano sekcję „Dokumentacja” z odnośnikami do plików w `DOC/`.
-- Dodano raport `DOC/etapy/etap_2_wyamagania_do_poprawy.txt` z audytem zgodności i statusem poprawek.
-- Testy: 10 passed.
+- `OrderItem` przeniesiono do `interfaces.py` jako kontrakt; UI korzysta z `MenuItemView` i `OrderItemView` zamiast konkretnych klas domeny.
+- Zdarzenia zamówienia zastąpiono enumem `OrderEvent`, a kodów promocyjnych nie hardkoduje już `PromoCodeDiscount`; listę dostarcza katalog `PromoCodeTerms` w `discount_policy.py`.
+- `ConfigurableOrderItemConfigurator`, `Cart`, `OrderEntry` i `Order` operują na portach/widokach; `MenuProduct` jest adaptowany do `OrderItemView` w warstwie składania.
+- `ApplicationServices` przechowuje współdzielony `Clock` i udostępnia `new_order()`, więc UI nie komponuje `Order` ręcznie, a obserwator historii zapisuje znaczniki czasu z tego samego zegara.
+- `HistoryObserverPort` udostępnia `source_description()` zamiast `Path`; UI nie zna szczegółów pliku historii.
+- Metadane dodatków (`label`, `price_delta`) są źródłem dla nazw i cen w `AVAILABLE_ADDONS`; usunięto duplikowanie nazw i kwot.
+- `DefaultOrderPricing` porównuje kwoty przez `Money`, a nie przez surowe `Decimal`.
+- Dodano testy wstrzykniętych kodów promocyjnych, metadanych dodatków i `new_order()`. Łącznie: 39 testów.
 
-## 2026-11-27 - `865201c` - small changes of work plan
+## 2026-12-18 - Poprawki kiosku: nazwy dodatków, rabaty i wygląd
 
-Autor: michals9966
+Autor: zespół poByku
 
-- Przebudowano `WORK_PLAN.md`: dodano tabelę składu zespołu z numerami albumów i rolami.
-- Doprecyzowano zakres odpowiedzialności każdej osoby w etapie 2 i kolejnych etapach.
-- Dodano sekcję „Status Etapu 2” z checklistą zrealizowanych wymagań (menu, GUI, koszyk, kwoty, fabryka, separacja logiki, testy, README).
+- Powtórzone dodatki są agregowane w nazwie pozycji zamówienia (`+ 2x jalapeño` zamiast `+ jalapeño + jalapeño`), a cena nadal rośnie za każde wystąpienie dekoratora.
+- Wpisany kod promocyjny pozostaje w sesji i w aktywnym rabacie po dodaniu produktu bezpośrednio lub przez ekran dodatków; czynności w UI używają callbacków zamiast wcześniejszego resetowania stanu widgetów przez `st.rerun()`.
+- Złożenie zamówienia przeniesiono do callbacku `on_click`, dzięki czemu wyczyszczenie kodu promocyjnego nie modyfikuje już aktywnego widgetu `st.text_input` i nie zgłasza `StreamlitAPIException`.
+- Usunięto białe tła i obramowania kafelków menu oraz wierszy dodatków; zastosowano lekkie separatory.
+- Dodano testy UI dla grupowania nazw dodatków, trwałości kodu promocyjnego i złożenia zamówienia. Łącznie: 36 testów.
 
-## 2026-11-22 - `e2ee5c4` - Architecture, changelog and work plan markdown
+## 2026-12-17 - Tekstowy kiosk i wielokrotne dodatki
 
-Autor: PeterM-7
+Autor: zespół poByku
 
-- Dodano `ARCHITECTURE.md` z opisem architektury, warstw, komponentów, przepływu danych, testów i decyzji projektowych.
-- Dodano `CHANGELOG.md` z historią wcześniejszych commitów (`c85daa5`, `3955497`).
-- Dodano wstępny `WORK_PLAN.md` z propozycją podziału obowiązków w zespole.
+- Usunięto wyświetlanie zdjęć z menu i ekranu dodatków; kafelki zawierają nazwę, opis i cenę.
+- Po wyborze dania głównego menu jest zastępowane osobnym ekranem dodatków z przyciskami `−`/`+` i licznikiem dla każdej pozycji.
+- Dodatki, napoje i sosy są dodawane bezpośrednio do zamówienia, bez ekranu dodatków.
+- `ConfigurableOrderItemConfigurator.configure()` nakłada dekorator raz na każde wystąpienie nazwy, więc ten sam dodatek można dodać wielokrotnie i odpowiednio rośnie cena.
+- Dodano test powtórzeń dodatku i testy UI ścieżek kiosku. Łącznie: 32 testy.
+
+## 2026-12-17 - Refaktoryzacja SOLID i porty domeny
+
+Autor: zespół poByku
+
+- Uporządkowano `pobyku/domain/interfaces.py`: ABC i Protocol dla menu, koszyka, zamówienia, rabatów, dodatków, obserwatorów, zegara i widoków tylko do odczytu.
+- `Order` stał się orkiestratorem z wstrzykniętymi kolaboratorami `OrderEntryStore`, `OrderPricing`, `OrderEventPublisher` i `Clock`; usunięto tworzenie konkretnych zależności wewnątrz zamówienia.
+- Dodano `OrderSnapshot` jako niezmienny obraz zdarzeń; obserwatorzy nie zależą już od klasy `Order`.
+- Wprowadzono `ConfigurableDiscountPolicy`, `DiscountSelection` i `AddonOption`: UI nie zawiera warunków po nazwach opcji ani po opisach rabatów/dodatków.
+- `services.py` jest jedynym composition rootem; UI korzysta z `ApplicationServices`, `OrderPort`, `DiscountPolicy` i `OrderItemConfigurator`.
+- Usunięto duplikaty definicji `DiscountStrategy` i `OrderObserver`; jedno źródło znajduje się w `interfaces.py`.
+- Dodano testy architektury i zaktualizowano dokumentację. Łącznie: 27 testów.
+
+## 2026-05-20 - Etap 3 UI/UX - kiosk kafelkowy
+
+Autor: zespół poByku
+
+- Przebudowano UI na styl kiosku: lista produktów jako kafelki ze zdjęciem, nazwą, opisem składu bazowego i ceną.
+- Dodano panel konfiguracji produktu otwierany po kliknięciu kafelka: wybór dodatków jako kafelki/przyciski toggle, podgląd składu i ceny z dodatkami.
+- Rozszerzono model menu o `description` i `image_url` (`MenuItem`, `MenuItemFactory`, `MenuRepository`, interfejs kreatora) bez zmiany logiki obliczeń cen.
+- Zaktualizowano dokumentację (`ARCHITECTURE.md`, `WORK_PLAN.md`).
+
+## 2026-05-20 - Etap 3 - dodatki, rabaty, zamówienie, obserwator
+
+Autor: zespół poByku
+
+- Dodano wzorzec Dekorator dla dodatków do dań (`OrderItem`, `MenuProduct`, `OrderItemDecorator`, 6 dodatków: ser cheddar, bekon, podwójne mięso, sos autorski, jalapeño, jajko sadzone). Dodatki można łączyć dowolnie.
+- Dodano wzorzec Strategia dla rabatów (`DiscountStrategy`, `NoDiscount`, `StudentDiscount`, `TeacherDiscount`, `PromoCodeDiscount`) z obsługą błędnego kodu promocyjnego.
+- Dodano model zamówienia (`Order`, `OrderEntry`) z numerem, datą/godziną złożenia, blokadą zmian po złożeniu i startem nowego pustego zamówienia.
+- Dodano wzorzec Obserwator (`OrderObserver`): `OrderHistoryObserver` zapisuje zdarzenia do `order_history.txt`, `KitchenScreenObserver` pokazuje złożone zamówienia do przygotowania.
+- Zaktualizowano UI Streamlit: konfiguracja dodatków, podgląd ceny dania z dodatkami, wybór rabatu, podsumowanie (wartość/koszt rabatu/do zapłaty), przycisk złożenia zamówienia, widok ekranu kuchni i historii.
+- Dodano testy: dodatki, rabaty (w tym błędny kod), składanie zamówienia (w tym puste), powiadamianie obserwatorów. Łącznie 23 testy.
 
 ## 2026-11-22 - `c85daa5` - Commit 2 cleaning - removing build files from git
 
@@ -43,13 +79,6 @@ Autor: PeterM-7
 Autor: michals9966
 
 - Pierwsza wersja systemu zamówień poByku (Etap 2).
-- Warstwa domenowa w `pobyku/domain/`:
-  - Obiekt wartości `Money` oparty na `Decimal`, zaokrąglany do 2 miejsc po przecinku.
-  - `MenuItem`, `MenuItemFactory` (walidacja danych wejściowych) oraz `DefaultMenuRepository` (14 pozycji zapisanych w kodzie w 4 kategoriach).
-  - Katalog `Menu` z wyszukiwaniem po kategorii i id.
-  - `Cart` i `CartEntry` z dodawaniem, usuwaniem po indeksie i sumą.
-  - Abstrakcyjne interfejsy w `interfaces.py` oraz funkcje fabryczne w `services.py`.
-- Interfejs Streamlit w `pobyku/ui/app.py`: menu według kategorii z przyciskami „Dodaj”, koszyk z przyciskami „Usuń” i wartością całkowitą, stan przechowywany per sesja przeglądarki.
+- Warstwa domenowa w `pobyku/domain/`: `Money`, `MenuItem`, `MenuItemFactory`, `DefaultMenuRepository`, `Menu`, `Cart`, interfejsy ABC, `services`.
+- Interfejs Streamlit w `pobyku/ui/app.py`: menu według kategorii z przyciskami „Dodaj”, koszyk z przyciskami „Usuń” i wartością całkowitą.
 - Testy pytest dla fabryki, menu i koszyka (10 testów).
-- `README.md` z autorami i instrukcją uruchomienia oraz `requirements.txt` (streamlit, pytest).
-- Skompilowane pliki `.pyc` dla Pythona 3.10 zostały przypadkowo zacommitowane (usunięte w `c85daa5`).

@@ -11,28 +11,32 @@
 ## Podział odpowiedzialności
 
 ### Robert Kusz - Backend & Domain
-- Model domenowy: `MenuItem`, `Money`, `Menu`, `Cart`, interfejsy ABC.
-- Wzorce projektowe i SOLID: fabryka pozycji menu (`MenuItemCreator`/`MenuItemFactory`), repozytorium menu, wstrzykiwanie zależności, separacja odpowiedzialności.
-- Kolejne etapy: Builder (konfiguracja burgera), Decorator (płatne dodatki), Strategy (rabaty), model zamówienia.
+- Model domenowy: `Money`, `MenuItem`, `Menu`, `Cart`, `Order`, porty i protokoły w `interfaces.py`.
+- Wzorce: fabryka pozycji menu, Dekorator dodatków, Strategia rabatów z konfigurowalną polityką, Obserwator zdarzeń zamówienia.
+- SOLID/DI: `Order` jako orkiestrator z wstrzykniętymi `OrderEntryStore`, `OrderPricing`, `OrderEventPublisher` i `Clock`.
+- OCP: katalogi `DiscountOption`, `PromoCodeTerms` i `AddonOption` rozszerzają rabaty, kody promocyjne i dodatki bez zmian `Order` ani UI.
+- Audyt 4 filarów OOP: hermetyzacja w `OrderItem`/dekoratorach, polimorfizm portów, dziedziczenie przez kontrakty i abstrakcje w `interfaces.py`.
 
 ### Piotr Mazur - UI & Kiosk Flow
-- Interfejs graficzny kiosku w **Streamlit**.
-- Widoki Etapu 2: kategorie menu, lista pozycji, dodawanie do koszyka, usuwanie z koszyka, prezentacja wartości zamówienia.
-- Integracja UI z logiką domenową przez interfejsy `MenuCatalog` i `ShoppingCart` (bez reguł biznesowych w UI).
-- Kolejne etapy: panel personalizacji składników, przepływ zamówienia do płatności.
+- Interfejs kiosku w **Streamlit**.
+- Tekstowe kafelki produktów z nazwą, opisem bazowego składu i ceną; dla dań głównych kliknięcie otwiera osobny ekran dodatków.
+- Koszyk, wybór rabatu, podsumowanie (wartość/rabat/do zapłaty), złożenie zamówienia, ekran kuchni i podgląd historii obserwatora.
+- Integracja UI z domeną wyłącznie przez `ApplicationServices`, `OrderPort`, widoki z `interfaces.py`, `DiscountPolicy` i `OrderItemConfigurator`; nowe zamówienie dostarcza `new_order()`.
 
 ### Michał Studziński - QA, PDF & Infra
-- Testy jednostkowe `pytest` dla logiki domenowej: fabryka, menu, koszyk, dokładność kwot, przypadki brzegowe.
-- Nadzór nad sprawozdaniem, spójnością dokumentacji i repozytorium.
-- Kolejne etapy: moduł generowania paragonów/podsumowań PDF (`fpdf2`), rozszerzenie testów o nowe wzorce.
+- Testy jednostkowe `pytest`: fabryka, menu, koszyk, dodatki, rabaty, zamówienie, obserwatorzy i architektura.
+- Nadzór nad dokumentacją i spójnością (`README`, `ARCHITECTURE`, `CHANGELOG`, sprawozdanie).
+- Kolejne etapy: moduł PDF (`fpdf2`), dalsze testy i ewentualna integracja płatności.
 
-## Status Etapu 2
+## Status Etapu 3
 
-- [x] Menu z min. 3 kategoriami i min. 5 daniami (zrealizowane: 4 kategorie, 14 pozycji).
-- [x] Wybór kategorii i dania w GUI Streamlit.
-- [x] Koszyk: dodawanie, usuwanie, lista pozycji z cenami, wartość koszyka.
-- [x] Dokładne kwoty (`Decimal`/`Money`, bez błędów float).
-- [x] Fabryka tworzenia dań (`MenuItemCreator`/`MenuItemFactory`), UI nie tworzy dań bezpośrednio.
-- [x] Logika oddzielona od interfejsu (pakiet `pobyku/domain`).
-- [x] Co najmniej 6 testów jednostkowych logiki (zrealizowane: 10 testów, wszystkie przechodzą).
-- [x] `README.md` oraz `requirements.txt`.
+- [x] Menu kiosku jako tekstowe kafelki z nazwą, opisem składu bazowego i ceną (bez zdjęć).
+- [x] Osobny ekran dodatków tylko dla dań głównych; dodatki/napoje/sosy dodawane bez tego ekranu.
+- [x] W ekranie dodatków przyciski `−`/`+` i licznik dla każdego dodatku; ten sam dodatek można wybrać wielokrotnie.
+- [x] Powtórzone dodatki są grupowane w nazwie pozycji, np. `Zielony Byczek (Wege) + 2x jalapeño`.
+- [x] Wpisany kod promocyjny pozostaje aktywny po dodaniu produktu z katalogu lub po ekranie dodatków.
+- [x] Dekorator: 6 dodatków w katalogu `AVAILABLE_ADDONS`.
+- [x] Strategia: 3 rabaty + brak rabatu, w tym kod promocyjny z walidacją i komunikatem dla UI.
+- [x] Złożenie zamówienia: numer, data/godzina z `Clock`, blokada po złożeniu, nowe puste zamówienie.
+- [x] Obserwator: historia plikowa + ekran kuchni (widoczne efekty).
+- [x] Testy domeny, architektury i ścieżek UI: 39 passed.

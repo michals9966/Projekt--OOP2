@@ -1,4 +1,4 @@
-# poByku - system zamówień (Etap 2)
+# poByku - system zamówień (Etap 3)
 
 ## Autorzy
 - Piotr Mazur, nr albumu: 168057

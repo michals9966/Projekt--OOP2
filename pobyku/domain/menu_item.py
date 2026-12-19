@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+
 from .money import Money
 
 
@@ -8,3 +9,5 @@ class MenuItem:
     name: str
     category: str
     price: Money
+    description: str = ""
+    image_url: str = ""

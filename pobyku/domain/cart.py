@@ -2,24 +2,25 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .interfaces import ShoppingCart
-from .menu_item import MenuItem
+from .interfaces import MenuItemView, OrderItemView, ShoppingCart
 from .money import Money
+from .order_item import MenuProduct
 
 
 @dataclass(frozen=True)
 class CartEntry:
-    item: MenuItem
+    item: OrderItemView
 
 
 class Cart(ShoppingCart):
     def __init__(self) -> None:
         self._entries: list[CartEntry] = []
 
-    def add_item(self, item: MenuItem) -> None:
+    def add_item(self, item: OrderItemView | MenuItemView) -> None:
         if item is None:
             raise ValueError("Cannot add empty item to cart")
-        self._entries.append(CartEntry(item=item))
+        order_item = item if isinstance(item, OrderItemView) else MenuProduct(item)
+        self._entries.append(CartEntry(item=order_item))
 
     def remove_item_at(self, index: int) -> None:
         if index < 0 or index >= len(self._entries):
@@ -32,7 +33,7 @@ class Cart(ShoppingCart):
     def get_total(self) -> Money:
         total = Money.zero()
         for entry in self._entries:
-            total = total + entry.item.price
+            total = total + entry.item.get_price()
         return total
 
     def is_empty(self) -> bool:
