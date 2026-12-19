@@ -6,12 +6,12 @@ Wszystkie istotne zmiany w projekcie, jeden wpis na etap/zmianę, od najnowszego
 
 Autor: zespół poByku
 
-Wzorce projektowe (Dekorator, Strategia, Obserwator): wdrożono dekoratory dodatków (6 pozycji z możliwością wielokrotnego dodawania i agregacji nazw, np. + 2x jalapeño), strategie rabatowe (w tym kody promocyjne z katalogu PromoCodeTerms) oraz obserwatorów (OrderHistoryObserver, KitchenScreenObserver) reagujących na zdarzenia OrderEvent i niezmienny OrderSnapshot.
-Architektura i SOLID: wydzielono kontrakty (ABC/Protocol) oraz widoki tylko do odczytu (MenuItemView, OrderItemView) w interfaces.py; Order działa jako orkiestrator z wstrzykniętymi zależnościami i porównywaniem kwot przez Money.
-Warstwa składania: services.py (ApplicationServices) pełni rolę jedynego composition rootu ze współdzielonym zegarem Clock i fabryką new_order(), dzięki czemu UI nie zależy od konkretnych klas domeny ani szczegółów zapisu historii.
-Tekstowy kiosk UI (Streamlit): przebudowano interfejs na układ kafelkowy (nazwa, opis, cena) z osobnym ekranem wielokrotnych dodatków (−/+) dla dań głównych, bezpośrednim dodawaniem napojów/sosów oraz widokami podsumowania, kuchni i historii.
-Stabilność stanu UI: przeniesiono akcje i składanie zamówienia do callbacków, zapewniając trwałość kodu promocyjnego w sesji i eliminując błędy StreamlitAPIException.
-Testy i dokumentacja: rozbudowano pakiet testów (domena, wzorce, architektura, ścieżki UI) do łącznie 39 testów oraz zaktualizowano dokumentację (ARCHITECTURE.md, WORK_PLAN.md).## 
+- Wzorce projektowe (Dekorator, Strategia, Obserwator): wdrożono dekoratory dodatków (6 pozycji z możliwością wielokrotnego dodawania i agregacji nazw, np. + 2x jalapeño), strategie rabatowe (w tym kody promocyjne z katalogu PromoCodeTerms) oraz obserwatorów (OrderHistoryObserver, KitchenScreenObserver) reagujących na zdarzenia OrderEvent i niezmienny OrderSnapshot.
+- Architektura i SOLID: wydzielono kontrakty (ABC/Protocol) oraz widoki tylko do odczytu (MenuItemView, OrderItemView) w interfaces.py; Order działa jako orkiestrator z wstrzykniętymi zależnościami i porównywaniem kwot przez Money.
+- Warstwa składania: services.py (ApplicationServices) pełni rolę jedynego composition rootu ze współdzielonym zegarem Clock i fabryką new_order(), dzięki czemu UI nie zależy od konkretnych klas domeny ani szczegółów zapisu historii.
+- Tekstowy kiosk UI (Streamlit): przebudowano interfejs na układ kafelkowy (nazwa, opis, cena) z osobnym ekranem wielokrotnych dodatków (−/+) dla dań głównych, bezpośrednim dodawaniem napojów/sosów oraz widokami podsumowania, kuchni i historii.
+- Stabilność stanu UI: przeniesiono akcje i składanie zamówienia do callbacków, zapewniając trwałość kodu promocyjnego w sesji i eliminując błędy StreamlitAPIException.
+- Testy i dokumentacja: rozbudowano pakiet testów (domena, wzorce, architektura, ścieżki UI) do łącznie 39 testów oraz zaktualizowano dokumentację (ARCHITECTURE.md, WORK_PLAN.md).## 
 
 ## 2026-11-22 - `c85daa5` - Commit 2 cleaning - removing build files from git
 
