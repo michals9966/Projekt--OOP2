@@ -2,6 +2,18 @@
 
 Wszystkie istotne zmiany w projekcie, jeden wpis na etap/zmianę, od najnowszego.
 
+## 2026-12-31 - `d88f966` - Etap 3: sprawozdanie z rozdziałami 1–3 i tekstowy diagram UML
+
+Autor: PeterM-7
+
+- Sprawozdanie: `Sprawozdanie.pdf` zastąpiono wersją z rozdziałami 1–3 (11 stron) — dopisano rozdział 3 „Dodatki, rabaty i składanie zamówienia" (sekcje 3.1–3.7, w tym nowa sekcja 3.5 „Składanie zamówienia") i nanesiono poprawki w rozdziałach 1–2. Dodano edytowalne źródło `Sprawozdanie-etap3.docx`.
+- Diagram UML etapu 3: nowy plik tekstowy `DOC/etapy/uml/Diagram_UML_OOP2_Etap3.puml` (PlantUML) wraz z renderem `Diagram_UML_OOP2_Etap3.png` do wklejenia w sprawozdaniu (Rysunek 4) i na prezentację. Treść zweryfikowana z kodem (m.in. lista obserwatorów w `ObserverOrderEvents`, krawędź `OrderEntry → OrderItem`, ceny 6 dodatków, strategie rabatów); proporcje ~1.7:1, tytuł 28 pt.
+- Diagram referencyjny z kodu: `classes_Pobyku_from_code.puml` + `.png` wygenerowane przez `pyreverse` (`--colorized -f ALL`) — pełna wersja (67 klas) do kontroli zgodności diagramu sprawozdawczego z kodem.
+- `DOC/etapy/uml/README.md`: instrukcja utrzymania diagramów — regeneracja referencyjnego z kodu, ręczna aktualizacja wersji sprawozdawczej wg konwencji, renderowanie (Python `plantuml` przez serwer; ostrzeżenie o bugu Smetany).
+- `README.md` (root): zaktualizowano sekcję Dokumentacja — sprawozdanie z rozdziałami 1–3 oraz źródłowy plik `.docx`.
+- Usunięto archiwalny `DOC/etapy/etap_2_wymagania.txt` (wymagania etapu 2, zastąpione przez raport zgodności `etap_2_wyamagania_do_poprawy.txt`).
+- Małe poprawki w pliku Sprawozdanie
+
 ## 2026-12-19 - `9b1de18` - Etap 3: logika zamówienia, kiosk UI i refaktoryzacja SOLID
 
 Autor: zespół poByku

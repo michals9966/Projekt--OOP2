@@ -1,0 +1,456 @@
+@startuml classes_Pobyku
+set namespaceSeparator none
+class "AddonOption" as pobyku.domain.interfaces.AddonOption #77AADD {
+  decorate : Callable[[OrderItem], OrderItem]
+  name : str
+  __init__(self, name: str, decorate: Callable[[OrderItem], OrderItem]) -> None
+}
+class "ApplicationServices" as pobyku.domain.services.ApplicationServices #77AADD {
+  clock
+  discount_policy
+  history_observer
+  kitchen_observer
+  menu
+  order_configurator
+  __init__(self, menu: MenuCatalog, order_configurator: OrderItemConfigurator, discount_policy: DiscountPolicy, history_observer: HistoryObserverPort, kitchen_observer: KitchenObserverPort, clock: Clock) -> None
+  new_order() -> OrderPort
+}
+class "BaconAddOn" as pobyku.domain.addons.BaconAddOn #77AADD {
+  label : str
+  price_delta
+}
+class "Cart" as pobyku.domain.cart.Cart #77AADD {
+  _entries : list[CartEntry]
+  __init__() -> None
+  add_item(item: OrderItemView | MenuItemView) -> None
+  get_entries() -> list[CartEntry]
+  get_total() -> Money
+  is_empty() -> bool
+  remove_item_at(index: int) -> None
+}
+class "CartEntry" as pobyku.domain.cart.CartEntry #77AADD {
+  item
+  __init__(self, item: OrderItemView) -> None
+}
+class "CartEntryView" as pobyku.domain.interfaces.CartEntryView #77AADD {
+  item : OrderItemView
+}
+class "CheeseAddOn" as pobyku.domain.addons.CheeseAddOn #77AADD {
+  label : str
+  price_delta
+}
+class "Clock" as pobyku.domain.interfaces.Clock #77AADD {
+  {abstract}now() -> datetime
+}
+class "ConfigurableDiscountPolicy" as pobyku.domain.discount_policy.ConfigurableDiscountPolicy #77AADD {
+  _fallback
+  _options : tuple
+  __init__(options: Sequence[DiscountOption], fallback: DiscountStrategy) -> None
+  create(option_name: str, promo_code: str) -> DiscountSelection
+  get_options() -> Sequence[DiscountOptionView]
+}
+class "ConfigurableOrderItemConfigurator" as pobyku.domain.order_configurator.ConfigurableOrderItemConfigurator #77AADD {
+  _configurable_categories : tuple
+  _options : tuple
+  __init__(options: Sequence[AddonOption], configurable_categories: Sequence[str]) -> None
+  configure(base_item: MenuItemView, selected_addon_names: Sequence[str]) -> OrderItemView
+  get_addon_names() -> Sequence[str]
+  supports_addons(base_item: MenuItemView) -> bool
+}
+class "DefaultMenuRepository" as pobyku.domain.menu_repository.DefaultMenuRepository #77AADD {
+  _item_creator
+  __init__(item_creator: MenuItemCreator) -> None
+  get_items() -> Sequence[MenuItem]
+}
+class "DefaultOrderPricing" as pobyku.domain.order_pricing.DefaultOrderPricing #77AADD {
+  _discount
+  __init__(discount: DiscountStrategy) -> None
+  get_discount() -> DiscountStrategy
+  get_discount_amount(total: Money) -> Money
+  get_payable_total(total: Money) -> Money
+  set_discount(discount: DiscountStrategy) -> None
+}
+class "DiscountOption" as pobyku.domain.discount_policy.DiscountOption #77AADD {
+  create_discount : Callable[[str], DiscountStrategy]
+  name : str
+  requires_promo_code : bool
+  __init__(self, name: str, requires_promo_code: bool, create_discount: Callable[[str], DiscountStrategy]) -> None
+}
+class "DiscountOptionView" as pobyku.domain.interfaces.DiscountOptionView #77AADD {
+  name : str
+  requires_promo_code : bool
+  __init__(self, name: str, requires_promo_code: bool) -> None
+}
+class "DiscountPolicy" as pobyku.domain.interfaces.DiscountPolicy #77AADD {
+  {abstract}create(option_name: str, promo_code: str) -> DiscountSelection
+  {abstract}get_options() -> Sequence[DiscountOptionView]
+}
+class "DiscountSelection" as pobyku.domain.interfaces.DiscountSelection #77AADD {
+  discount
+  is_valid : bool
+  message : str
+  requires_promo_code : bool
+  __init__(self, discount: DiscountStrategy, requires_promo_code: bool, is_valid: bool, message: str) -> None
+}
+class "DiscountStrategy" as pobyku.domain.interfaces.DiscountStrategy #77AADD {
+  {abstract}calculate_discount(total: Money) -> Money
+  {abstract}description() -> str
+  is_valid() -> bool
+  validation_message() -> str
+}
+class "DoubleMeatAddOn" as pobyku.domain.addons.DoubleMeatAddOn #77AADD {
+  label : str
+  price_delta
+}
+class "FixedClock" as pobyku.domain.clock.FixedClock #77AADD {
+  value : datetime
+  __init__(self, value: datetime) -> None
+  now() -> datetime
+}
+class "FriedEggAddOn" as pobyku.domain.addons.FriedEggAddOn #77AADD {
+  label : str
+  price_delta
+}
+class "HistoryObserverPort" as pobyku.domain.interfaces.HistoryObserverPort #77AADD {
+  read_content() -> str
+  source_description() -> str
+  update(event_type: str, snapshot: OrderSnapshot) -> None
+}
+class "InMemoryOrderEntries" as pobyku.domain.order_entries.InMemoryOrderEntries #77AADD {
+  _entries : list[OrderEntry]
+  __init__() -> None
+  add(item: OrderItemView) -> None
+  describe_items() -> tuple[str, ...]
+  get_entries() -> tuple[OrderEntry, ...]
+  get_total() -> Money
+  is_empty() -> bool
+  remove_at(index: int) -> None
+}
+class "JalapenoAddOn" as pobyku.domain.addons.JalapenoAddOn #77AADD {
+  label : str
+  price_delta
+}
+class "KitchenObserverPort" as pobyku.domain.interfaces.KitchenObserverPort #77AADD {
+  get_pending_orders() -> Sequence[KitchenOrderView]
+  update(event_type: str, snapshot: OrderSnapshot) -> None
+}
+class "KitchenOrder" as pobyku.domain.observers.KitchenOrder #77AADD {
+  items : tuple[str, ...]
+  order_id : str
+  payable : str
+  placed_at : str | None
+  status : str
+  __init__(self, order_id: str, placed_at: str | None, items: tuple[str, ...], payable: str, status: str) -> None
+}
+class "KitchenOrderView" as pobyku.domain.interfaces.KitchenOrderView #77AADD {
+  items : Sequence[str]
+  order_id : str
+  payable : str
+  placed_at : str | None
+  status : str
+}
+class "KitchenScreenObserver" as pobyku.domain.observers.KitchenScreenObserver #77AADD {
+  _pending_orders : list[KitchenOrder]
+  __init__() -> None
+  get_pending_orders() -> Sequence[KitchenOrder]
+  update(event_type: str, snapshot: OrderSnapshot) -> None
+}
+class "Menu" as pobyku.domain.menu.Menu #77AADD {
+  _items : list
+  __init__(repository: MenuRepository) -> None
+  get_categories() -> list[str]
+  get_item_by_id(item_id: str) -> MenuItem
+  get_items_by_category(category: str) -> list[MenuItem]
+}
+class "MenuCatalog" as pobyku.domain.interfaces.MenuCatalog #77AADD {
+  {abstract}get_categories() -> list[str]
+  {abstract}get_item_by_id(item_id: str) -> MenuItemView
+  {abstract}get_items_by_category(category: str) -> Sequence[MenuItemView]
+}
+class "MenuItem" as pobyku.domain.menu_item.MenuItem #77AADD {
+  category : str
+  description : str
+  id : str
+  image_url : str
+  name : str
+  price
+  __init__(self, id: str, name: str, category: str, price: Money, description: str, image_url: str) -> None
+}
+class "MenuItemCreator" as pobyku.domain.interfaces.MenuItemCreator #77AADD {
+  {abstract}create(item_id: str, name: str, category: str, price_pln: str, description: str, image_url: str) -> MenuItemView
+}
+class "MenuItemFactory" as pobyku.domain.menu_factory.MenuItemFactory #77AADD {
+  create(item_id: str, name: str, category: str, price_pln: str, description: str, image_url: str) -> MenuItem
+}
+class "MenuItemView" as pobyku.domain.interfaces.MenuItemView #77AADD {
+  category : str
+  description : str
+  id : str
+  image_url : str
+  name : str
+  price
+}
+class "MenuProduct" as pobyku.domain.order_item.MenuProduct #77AADD {
+  _menu_item
+  category : str
+  id : str
+  menu_item : MenuItemView
+  __init__(menu_item: MenuItemView) -> None
+  get_name() -> str
+  get_price() -> Money
+}
+class "MenuRepository" as pobyku.domain.interfaces.MenuRepository #77AADD {
+  {abstract}get_items() -> Sequence[MenuItemView]
+}
+class "Money" as pobyku.domain.money.Money #77AADD {
+  amount : Decimal
+  __add__(other: 'Money') -> 'Money'
+  __init__(self, amount: Decimal) -> None
+  __lt__(other: 'Money') -> bool
+  __mul__(count: int) -> 'Money'
+  __sub__(other: 'Money') -> 'Money'
+  format_pln() -> str
+  from_str(value: str) -> 'Money'
+  zero() -> 'Money'
+}
+class "NoDiscount" as pobyku.domain.discounts.NoDiscount #77AADD {
+  calculate_discount(total: Money) -> Money
+  description() -> str
+}
+class "ObserverOrderEvents" as pobyku.domain.order_events.ObserverOrderEvents #77AADD {
+  _observers : list[OrderObserver]
+  __init__(observers: Sequence[OrderObserver]) -> None
+  attach(observer: OrderObserver) -> None
+  detach(observer: OrderObserver) -> None
+  notify(event_type: str, snapshot: OrderSnapshot) -> None
+}
+class "Order" as pobyku.domain.order.Order #77AADD {
+  _clock
+  _entries
+  _events
+  _order_id : str | None
+  _placed : bool
+  _placed_at : datetime | None
+  _pricing
+  is_placed : bool
+  order_id : str | None
+  placed_at : datetime | None
+  __init__(entries: OrderEntryStore, pricing: OrderPricing, events: OrderEventPublisher, clock: Clock) -> None
+  _ensure_not_placed() -> None
+  _notify(event_type: OrderEvent) -> None
+  add_item(item: OrderItemView) -> None
+  attach(observer: OrderObserver) -> None
+  detach(observer: OrderObserver) -> None
+  get_discount() -> DiscountStrategy
+  get_discount_amount() -> Money
+  get_entries() -> Sequence[OrderEntry]
+  get_payable_total() -> Money
+  get_total() -> Money
+  is_empty() -> bool
+  place(order_id: str, placed_at: datetime | None) -> None
+  remove_item_at(index: int) -> None
+  set_discount(discount: DiscountStrategy) -> None
+  snapshot() -> OrderSnapshot
+}
+class "OrderEntry" as pobyku.domain.order_entries.OrderEntry #77AADD {
+  item
+  __init__(self, item: OrderItemView) -> None
+}
+class "OrderEntryStore" as pobyku.domain.interfaces.OrderEntryStore #77AADD {
+  {abstract}add(item: OrderItemView) -> None
+  {abstract}describe_items() -> tuple[str, ...]
+  {abstract}get_entries() -> Sequence[OrderEntryView]
+  {abstract}get_total() -> Money
+  {abstract}is_empty() -> bool
+  {abstract}remove_at(index: int) -> None
+}
+class "OrderEntryView" as pobyku.domain.interfaces.OrderEntryView #77AADD {
+  item : OrderItemView
+}
+class "OrderEvent" as pobyku.domain.interfaces.OrderEvent #77AADD {
+  name
+}
+class "OrderEventPublisher" as pobyku.domain.interfaces.OrderEventPublisher #77AADD {
+  {abstract}attach(observer: OrderObserver) -> None
+  {abstract}detach(observer: OrderObserver) -> None
+  {abstract}notify(event_type: str, snapshot: OrderSnapshot) -> None
+}
+class "OrderHistoryObserver" as pobyku.domain.observers.OrderHistoryObserver #77AADD {
+  _clock
+  _file_path : Path
+  __init__(file_path: str | Path, clock: Clock) -> None
+  read_content() -> str
+  source_description() -> str
+  update(event_type: str, snapshot: OrderSnapshot) -> None
+}
+class "OrderItem" as pobyku.domain.interfaces.OrderItem #77AADD {
+  name : str
+  price : Money
+  {abstract}get_name() -> str
+  {abstract}get_price() -> Money
+}
+class "OrderItemConfigurator" as pobyku.domain.interfaces.OrderItemConfigurator #77AADD {
+  {abstract}configure(base_item: MenuItemView, selected_addon_names: Sequence[str]) -> OrderItemView
+  {abstract}get_addon_names() -> Sequence[str]
+  {abstract}supports_addons(base_item: MenuItemView) -> bool
+}
+class "OrderItemDecorator" as pobyku.domain.addons.OrderItemDecorator #77AADD {
+  _wrapped
+  __init__(wrapped: OrderItem) -> None
+  get_name() -> str
+  get_price() -> Money
+}
+class "OrderItemView" as pobyku.domain.interfaces.OrderItemView #77AADD {
+  name : str
+  price : PriceView
+  get_name() -> str
+  get_price() -> PriceView
+}
+class "OrderObserver" as pobyku.domain.interfaces.OrderObserver #77AADD {
+  {abstract}update(event_type: str, snapshot: OrderSnapshot) -> None
+}
+class "OrderPort" as pobyku.domain.interfaces.OrderPort #77AADD {
+  is_placed : bool
+  order_id : str | None
+  placed_at : datetime | None
+  {abstract}add_item(item: OrderItemView) -> None
+  {abstract}attach(observer: OrderObserver) -> None
+  {abstract}detach(observer: OrderObserver) -> None
+  {abstract}get_discount() -> DiscountStrategy
+  {abstract}get_discount_amount() -> Money
+  {abstract}get_entries() -> Sequence[OrderEntryView]
+  {abstract}get_payable_total() -> Money
+  {abstract}get_total() -> Money
+  {abstract}is_empty() -> bool
+  {abstract}place(order_id: str, placed_at: datetime | None) -> None
+  {abstract}remove_item_at(index: int) -> None
+  {abstract}set_discount(discount: DiscountStrategy) -> None
+  {abstract}snapshot() -> OrderSnapshot
+}
+class "OrderPricing" as pobyku.domain.interfaces.OrderPricing #77AADD {
+  {abstract}get_discount() -> DiscountStrategy
+  {abstract}get_discount_amount(total: Money) -> Money
+  {abstract}get_payable_total(total: Money) -> Money
+  {abstract}set_discount(discount: DiscountStrategy) -> None
+}
+class "OrderSnapshot" as pobyku.domain.interfaces.OrderSnapshot #77AADD {
+  discount : str
+  discount_name : str
+  is_placed : bool
+  items : tuple[str, ...]
+  items_count : int
+  order_id : str | None
+  payable : str
+  placed_at : str | None
+  total : str
+  __init__(self, order_id: str | None, placed_at: str | None, items_count: int, items: tuple[str, ...], total: str, discount: str, payable: str, discount_name: str, is_placed: bool) -> None
+}
+class "PriceView" as pobyku.domain.interfaces.PriceView #77AADD {
+  format_pln() -> str
+}
+class "PricedAddOn" as pobyku.domain.addons.PricedAddOn #77AADD {
+  label : str
+  price_delta
+  get_name() -> str
+  get_price() -> Money
+}
+class "PromoCodeDiscount" as pobyku.domain.discounts.PromoCodeDiscount #77AADD {
+  _code
+  _terms
+  __init__(code: str, terms: Sequence[PromoCodeTerms]) -> None
+  _selected_term() -> PromoCodeTerms | None
+  calculate_discount(total: Money) -> Money
+  description() -> str
+  is_valid() -> bool
+  validation_message() -> str
+}
+class "PromoCodeTerms" as pobyku.domain.interfaces.PromoCodeTerms #77AADD {
+  code : str
+  description : str
+  rate : Decimal
+  __init__(self, code: str, rate: Decimal, description: str) -> None
+}
+class "SauceAddOn" as pobyku.domain.addons.SauceAddOn #77AADD {
+  label : str
+  price_delta
+}
+class "ShoppingCart" as pobyku.domain.interfaces.ShoppingCart #77AADD {
+  {abstract}add_item(item: OrderItemView | MenuItemView) -> None
+  {abstract}get_entries() -> Sequence[CartEntryView]
+  {abstract}get_total() -> Money
+  {abstract}is_empty() -> bool
+  {abstract}remove_item_at(index: int) -> None
+}
+class "StudentDiscount" as pobyku.domain.discounts.StudentDiscount #77AADD {
+  calculate_discount(total: Money) -> Money
+  description() -> str
+}
+class "SystemClock" as pobyku.domain.clock.SystemClock #77AADD {
+  now() -> datetime
+}
+class "TeacherDiscount" as pobyku.domain.discounts.TeacherDiscount #77AADD {
+  calculate_discount(total: Money) -> Money
+  description() -> str
+}
+pobyku.domain.addons.BaconAddOn --|> pobyku.domain.addons.PricedAddOn
+pobyku.domain.addons.CheeseAddOn --|> pobyku.domain.addons.PricedAddOn
+pobyku.domain.addons.DoubleMeatAddOn --|> pobyku.domain.addons.PricedAddOn
+pobyku.domain.addons.FriedEggAddOn --|> pobyku.domain.addons.PricedAddOn
+pobyku.domain.addons.JalapenoAddOn --|> pobyku.domain.addons.PricedAddOn
+pobyku.domain.addons.OrderItemDecorator --|> pobyku.domain.interfaces.OrderItem
+pobyku.domain.addons.PricedAddOn --|> pobyku.domain.addons.OrderItemDecorator
+pobyku.domain.addons.SauceAddOn --|> pobyku.domain.addons.PricedAddOn
+pobyku.domain.cart.Cart --|> pobyku.domain.interfaces.ShoppingCart
+pobyku.domain.clock.FixedClock --|> pobyku.domain.interfaces.Clock
+pobyku.domain.clock.SystemClock --|> pobyku.domain.interfaces.Clock
+pobyku.domain.discount_policy.ConfigurableDiscountPolicy --|> pobyku.domain.interfaces.DiscountPolicy
+pobyku.domain.discounts.NoDiscount --|> pobyku.domain.interfaces.DiscountStrategy
+pobyku.domain.discounts.PromoCodeDiscount --|> pobyku.domain.interfaces.DiscountStrategy
+pobyku.domain.discounts.StudentDiscount --|> pobyku.domain.interfaces.DiscountStrategy
+pobyku.domain.discounts.TeacherDiscount --|> pobyku.domain.interfaces.DiscountStrategy
+pobyku.domain.menu.Menu --|> pobyku.domain.interfaces.MenuCatalog
+pobyku.domain.menu_factory.MenuItemFactory --|> pobyku.domain.interfaces.MenuItemCreator
+pobyku.domain.menu_repository.DefaultMenuRepository --|> pobyku.domain.interfaces.MenuRepository
+pobyku.domain.observers.KitchenScreenObserver --|> pobyku.domain.interfaces.KitchenObserverPort
+pobyku.domain.observers.KitchenScreenObserver --|> pobyku.domain.interfaces.OrderObserver
+pobyku.domain.observers.OrderHistoryObserver --|> pobyku.domain.interfaces.HistoryObserverPort
+pobyku.domain.observers.OrderHistoryObserver --|> pobyku.domain.interfaces.OrderObserver
+pobyku.domain.order.Order --|> pobyku.domain.interfaces.OrderPort
+pobyku.domain.order_configurator.ConfigurableOrderItemConfigurator --|> pobyku.domain.interfaces.OrderItemConfigurator
+pobyku.domain.order_entries.InMemoryOrderEntries --|> pobyku.domain.interfaces.OrderEntryStore
+pobyku.domain.order_events.ObserverOrderEvents --|> pobyku.domain.interfaces.OrderEventPublisher
+pobyku.domain.order_item.MenuProduct --|> pobyku.domain.interfaces.OrderItem
+pobyku.domain.order_pricing.DefaultOrderPricing --|> pobyku.domain.interfaces.OrderPricing
+pobyku.domain.cart.Cart --> pobyku.domain.cart.CartEntry : _entries
+pobyku.domain.services.ApplicationServices --> pobyku.domain.interfaces.Clock : clock
+pobyku.domain.services.ApplicationServices --> pobyku.domain.interfaces.DiscountPolicy : discount_policy
+pobyku.domain.interfaces.DiscountSelection --> pobyku.domain.interfaces.DiscountStrategy : discount
+pobyku.domain.services.ApplicationServices --> pobyku.domain.interfaces.HistoryObserverPort : history_observer
+pobyku.domain.services.ApplicationServices --> pobyku.domain.interfaces.KitchenObserverPort : kitchen_observer
+pobyku.domain.services.ApplicationServices --> pobyku.domain.interfaces.MenuCatalog : menu
+pobyku.domain.services.ApplicationServices --> pobyku.domain.interfaces.OrderItemConfigurator : order_configurator
+pobyku.domain.cart.CartEntry --> pobyku.domain.interfaces.OrderItemView : item
+pobyku.domain.order_entries.OrderEntry --> pobyku.domain.interfaces.OrderItemView : item
+pobyku.domain.interfaces.MenuItemView --> pobyku.domain.interfaces.PriceView : price
+pobyku.domain.addons.PricedAddOn --> pobyku.domain.money.Money : price_delta
+pobyku.domain.menu_item.MenuItem --> pobyku.domain.money.Money : price
+pobyku.domain.observers.KitchenScreenObserver --> pobyku.domain.observers.KitchenOrder : _pending_orders
+pobyku.domain.order_entries.InMemoryOrderEntries --> pobyku.domain.order_entries.OrderEntry : _entries
+pobyku.domain.interfaces.OrderObserver --* pobyku.domain.order_events.ObserverOrderEvents : _observers
+pobyku.domain.money.Money --* pobyku.domain.addons.BaconAddOn : price_delta
+pobyku.domain.money.Money --* pobyku.domain.addons.CheeseAddOn : price_delta
+pobyku.domain.money.Money --* pobyku.domain.addons.DoubleMeatAddOn : price_delta
+pobyku.domain.money.Money --* pobyku.domain.addons.FriedEggAddOn : price_delta
+pobyku.domain.money.Money --* pobyku.domain.addons.JalapenoAddOn : price_delta
+pobyku.domain.money.Money --* pobyku.domain.addons.SauceAddOn : price_delta
+pobyku.domain.interfaces.Clock --o pobyku.domain.observers.OrderHistoryObserver : _clock
+pobyku.domain.interfaces.Clock --o pobyku.domain.order.Order : _clock
+pobyku.domain.interfaces.DiscountStrategy --o pobyku.domain.discount_policy.ConfigurableDiscountPolicy : _fallback
+pobyku.domain.interfaces.DiscountStrategy --o pobyku.domain.order_pricing.DefaultOrderPricing : _discount
+pobyku.domain.interfaces.MenuItemCreator --o pobyku.domain.menu_repository.DefaultMenuRepository : _item_creator
+pobyku.domain.interfaces.MenuItemView --o pobyku.domain.order_item.MenuProduct : _menu_item
+pobyku.domain.interfaces.OrderEntryStore --o pobyku.domain.order.Order : _entries
+pobyku.domain.interfaces.OrderEventPublisher --o pobyku.domain.order.Order : _events
+pobyku.domain.interfaces.OrderItem --o pobyku.domain.addons.OrderItemDecorator : _wrapped
+pobyku.domain.interfaces.OrderPricing --o pobyku.domain.order.Order : _pricing
+@enduml

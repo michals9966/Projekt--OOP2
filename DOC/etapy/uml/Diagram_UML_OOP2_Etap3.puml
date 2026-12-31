@@ -1,0 +1,321 @@
+@startuml Diagram_UML_OOP2_Etap3
+' ============================================================================
+' Diagram klas UML — logika aplikacji (Etap 3)
+' Projekt: poByku — system zamówień w lokalu gastronomicznym
+'
+' Renderowanie podglądu (dwie opcje):
+'   1) Python, przez serwer PlantUML (zalecane — nie wymaga graphviz):
+'        pip install plantuml
+'        python3 -m plantuml -o . Diagram_UML_OOP2_Etap3.puml
+'   2) Lokalnie (wymaga graphviz, wbudowany layout Smetana ma błąd
+'      przy tym diagramie):
+'        java -jar plantuml.jar -tpng Diagram_UML_OOP2_Etap3.puml
+'
+' Diagram wygenerowano także automatycznie z kodu przez pyreverse
+' ( pylint ):  pyreverse -o puml -p Pobyku pobyku/domain pobyku/ui
+'  → classes_Pobyku.puml (pełna wersja referencyjna obok)
+' ============================================================================
+
+title Diagram klas UML — logika aplikacji (Etap 3)
+caption poByku — dodatki (Dekorator), rabaty (Strategia), zamówienie i obserwatorzy (Obserwator)
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontSize 12
+skinparam classAttributeFontSize 11
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 28
+skinparam TitleFontStyle bold
+skinparam CaptionFontSize 16
+skinparam nodesep 12
+skinparam ranksep 45
+
+' ---------------------------------------------------------------------------
+' Warstwa menu i cen (etap 2, bez zmian)
+' ---------------------------------------------------------------------------
+class Money <<dataclass, frozen>> {
+  - amount: Decimal
+  + from_str(value): Money
+  + zero(): Money
+  + __add__ / __sub__ / __mul__
+  + __lt__
+  + format_pln(): str
+}
+
+class MenuItem <<dataclass, frozen>> {
+  - id: str
+  - name: str
+  - category: str
+  - price: Money
+}
+
+interface MenuItemCreator <<interface>> {
+  + create(item_id, name, category, price): MenuItem
+}
+
+class MenuItemFactory {
+  + create(item_id, name, category, price): MenuItem
+}
+
+interface MenuRepository <<interface>> {
+  + get_items(): Sequence[MenuItem]
+}
+
+class DefaultMenuRepository {
+  - item_creator: MenuItemCreator
+  + get_items(): Sequence[MenuItem]
+}
+
+interface MenuCatalog <<interface>> {
+  + get_categories(): list[str]
+  + get_items_by_category(category): list[MenuItemView]
+  + get_item_by_id(item_id): MenuItemView
+}
+
+class Menu {
+  - items: list[MenuItem]
+  + get_categories()
+  + get_items_by_category(...)
+  + get_item_by_id(...)
+}
+
+MenuItemFactory .up.|> MenuItemCreator : implements
+DefaultMenuRepository .up.|> MenuRepository : implements
+DefaultMenuRepository --> MenuItemCreator : uses
+DefaultMenuRepository ..> MenuItem : creates
+Menu .up.|> MenuCatalog : implements
+Menu o-- MenuItem : items
+MenuItem --> Money : has price
+
+' ---------------------------------------------------------------------------
+' Dodatki — wzorzec Dekorator
+' ---------------------------------------------------------------------------
+abstract class OrderItem <<abstract>> {
+  + get_name(): str
+  + get_price(): Money
+}
+
+class MenuProduct {
+  - menu_item: MenuItem
+  + get_name(): str
+  + get_price(): Money
+}
+
+abstract class OrderItemDecorator {
+  # _wrapped: OrderItem
+  + get_name(): str
+  + get_price(): Money
+}
+
+abstract class PricedAddOn {
+  + label: str
+  + price_delta: Money
+  + get_name(): str
+  + get_price(): Money
+}
+
+class CheeseAddOn {
+  label = "ser cheddar"
+  price_delta = 4.00
+}
+
+class BaconAddOn {
+  label = "bekon"
+  price_delta = 5.00
+}
+
+class DoubleMeatAddOn {
+  label = "podwójne mięso"
+  price_delta = 12.00
+}
+
+class SauceAddOn {
+  label = "sos autorski"
+  price_delta = 4.00
+}
+
+class JalapenoAddOn {
+  label = "jalapeño"
+  price_delta = 3.00
+}
+
+class FriedEggAddOn {
+  label = "jajko sadzone"
+  price_delta = 4.00
+}
+
+MenuProduct .up.|> OrderItem : implements
+OrderItemDecorator .up.|> OrderItem : implements
+OrderItemDecorator o-- OrderItem : wraps
+PricedAddOn --|> OrderItemDecorator
+CheeseAddOn --|> PricedAddOn
+BaconAddOn --|> PricedAddOn
+DoubleMeatAddOn --|> PricedAddOn
+SauceAddOn --|> PricedAddOn
+JalapenoAddOn --|> PricedAddOn
+FriedEggAddOn --|> PricedAddOn
+MenuProduct --> MenuItem : wraps
+
+note bottom of PricedAddOn
+  <b>Dekorator</b>: każdy dodatek opakuje
+  OrderItem i dodaje cenę oraz etykietę
+  do nazwy; dodatki można łączyć
+  i nakładać wielokrotnie.
+end note
+
+' ---------------------------------------------------------------------------
+' Rabaty — wzorzec Strategia
+' ---------------------------------------------------------------------------
+abstract class DiscountStrategy <<abstract>> {
+  + calculate_discount(total): Money
+  + description(): str
+}
+
+class NoDiscount {
+  + calculate_discount(total)
+}
+
+class StudentDiscount {
+  -15%
+}
+
+class TeacherDiscount {
+  -10%
+}
+
+class PromoCodeDiscount {
+  - code: str
+  - terms: PromoCodeTerms
+  + is_valid(): bool
+  + validation_message(): str
+}
+
+class DefaultOrderPricing {
+  - discount: DiscountStrategy
+  + get_discount_amount(total): Money
+  + get_payable_total(total): Money
+}
+
+NoDiscount --|> DiscountStrategy
+StudentDiscount --|> DiscountStrategy
+TeacherDiscount --|> DiscountStrategy
+PromoCodeDiscount --|> DiscountStrategy
+
+note bottom of PromoCodeDiscount
+  Błędny kod => rabat 0,00 zł
+  i opis „nieprawidłowy”.
+  Kody: POBYKU10, BURGER20.
+end note
+
+' ---------------------------------------------------------------------------
+' Zamówienie — podmiot obserwowany
+' ---------------------------------------------------------------------------
+class OrderEntry <<dataclass, frozen>> {
+  - item: OrderItemView
+}
+
+class Order <<Subject>> {
+  - _entries: OrderEntryStore
+  - _pricing: OrderPricing
+  - _events: OrderEventPublisher
+  - _clock: Clock
+  - _placed: bool
+  - _order_id: str | None
+  - _placed_at: datetime | None
+  + add_item(item)
+  + remove_item_at(index)
+  + set_discount(discount)
+  + get_total(): Money
+  + get_discount_amount(): Money
+  + get_payable_total(): Money
+  + place(order_id, placed_at=None)
+  + attach(observer) / detach(observer)
+  + snapshot(): OrderSnapshot
+}
+
+Order ..> OrderEntry : contains
+OrderEntry --> OrderItem : item: OrderItemView
+Order ..> DiscountStrategy : uses strategy
+Order ..> DefaultOrderPricing : delegates pricing
+
+' ---------------------------------------------------------------------------
+' Obserwatorzy — wzorzec Obserwator
+' ---------------------------------------------------------------------------
+class ObserverOrderEvents <<OrderEventPublisher>> {
+  - _observers: list[OrderObserver]
+  + attach(observer)
+  + detach(observer)
+  + notify(event_type, snapshot)
+}
+
+interface OrderObserver <<interface>> {
+  + update(event_type, snapshot): void
+}
+
+enum OrderEvent <<enum>> {
+  ITEM_ADDED
+  ITEM_REMOVED
+  DISCOUNT_CHANGED
+  ORDER_PLACED
+}
+
+class OrderHistoryObserver {
+  - _file_path: Path
+  - _clock: Clock
+  + update(event_type, snapshot)
+  + read_content(): str
+}
+
+class KitchenScreenObserver {
+  - _pending_orders: list[KitchenOrder]
+  + update(event_type, snapshot)
+  + get_pending_orders()
+}
+
+OrderHistoryObserver .up.|> OrderObserver : implements
+KitchenScreenObserver .up.|> OrderObserver : implements
+Order --> ObserverOrderEvents : events (kompozycja)
+ObserverOrderEvents o-- OrderObserver : observers
+ObserverOrderEvents ..> OrderEvent : event types
+ObserverOrderEvents ..> OrderObserver : notify()
+
+note bottom of ObserverOrderEvents
+  <b>Obserwator</b>: Order nie zna konkretnych
+  obserwatorów — zna tylko interfejs
+  OrderObserver i wysyła OrderSnapshot.
+end note
+
+note bottom of OrderHistoryObserver
+  zapis zdarzeń do order_history.txt
+end note
+note bottom of KitchenScreenObserver
+  lista zamówień „DO PRZYGOTOWANIA"
+end note
+
+' ---------------------------------------------------------------------------
+' Composition root i interfejs
+' ---------------------------------------------------------------------------
+class services <<moduł>> {
+  + create_default_catalog()
+  + create_default_discount_policy()
+  + create_default_observers()
+  + create_order(observers, clock)
+  + create_application_services()
+}
+
+class "app.py (Streamlit UI)" as app_py {
+  + main(): render menu/koszyk
+  wybór dodatków (−/+), wybór rabatu,
+  podsumowanie kwot, złożenie zamówienia,
+  ekran kuchni, podgląd historii
+  korzysta tylko z interfejsów domeny
+}
+
+app.py --> services : creates via
+services ..> Order : creates
+services ..> ObserverOrderEvents : creates
+services ..> OrderHistoryObserver : creates
+services ..> KitchenScreenObserver : creates
+
+@enduml

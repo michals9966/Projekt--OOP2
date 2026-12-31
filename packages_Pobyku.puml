@@ -1,0 +1,114 @@
+@startuml packages_Pobyku
+set namespaceSeparator none
+package "pobyku.domain" as pobyku.domain {
+}
+package "pobyku.domain.addons" as pobyku.domain.addons {
+}
+package "pobyku.domain.cart" as pobyku.domain.cart {
+}
+package "pobyku.domain.clock" as pobyku.domain.clock {
+}
+package "pobyku.domain.discount_policy" as pobyku.domain.discount_policy {
+}
+package "pobyku.domain.discounts" as pobyku.domain.discounts {
+}
+package "pobyku.domain.interfaces" as pobyku.domain.interfaces {
+}
+package "pobyku.domain.menu" as pobyku.domain.menu {
+}
+package "pobyku.domain.menu_factory" as pobyku.domain.menu_factory {
+}
+package "pobyku.domain.menu_item" as pobyku.domain.menu_item {
+}
+package "pobyku.domain.menu_repository" as pobyku.domain.menu_repository {
+}
+package "pobyku.domain.money" as pobyku.domain.money {
+}
+package "pobyku.domain.observers" as pobyku.domain.observers {
+}
+package "pobyku.domain.order" as pobyku.domain.order {
+}
+package "pobyku.domain.order_configurator" as pobyku.domain.order_configurator {
+}
+package "pobyku.domain.order_entries" as pobyku.domain.order_entries {
+}
+package "pobyku.domain.order_events" as pobyku.domain.order_events {
+}
+package "pobyku.domain.order_item" as pobyku.domain.order_item {
+}
+package "pobyku.domain.order_pricing" as pobyku.domain.order_pricing {
+}
+package "pobyku.domain.services" as pobyku.domain.services {
+}
+package "pobyku.ui" as pobyku.ui {
+}
+package "pobyku.ui.app" as pobyku.ui.app {
+}
+pobyku.domain --> pobyku.domain.addons
+pobyku.domain --> pobyku.domain.cart
+pobyku.domain --> pobyku.domain.clock
+pobyku.domain --> pobyku.domain.discount_policy
+pobyku.domain --> pobyku.domain.discounts
+pobyku.domain --> pobyku.domain.interfaces
+pobyku.domain --> pobyku.domain.menu
+pobyku.domain --> pobyku.domain.menu_factory
+pobyku.domain --> pobyku.domain.menu_item
+pobyku.domain --> pobyku.domain.menu_repository
+pobyku.domain --> pobyku.domain.money
+pobyku.domain --> pobyku.domain.observers
+pobyku.domain --> pobyku.domain.order
+pobyku.domain --> pobyku.domain.order_configurator
+pobyku.domain --> pobyku.domain.order_entries
+pobyku.domain --> pobyku.domain.order_events
+pobyku.domain --> pobyku.domain.order_item
+pobyku.domain --> pobyku.domain.order_pricing
+pobyku.domain --> pobyku.domain.services
+pobyku.domain.addons --> pobyku.domain.interfaces
+pobyku.domain.addons --> pobyku.domain.money
+pobyku.domain.cart --> pobyku.domain.interfaces
+pobyku.domain.cart --> pobyku.domain.money
+pobyku.domain.cart --> pobyku.domain.order_item
+pobyku.domain.clock --> pobyku.domain.interfaces
+pobyku.domain.discount_policy --> pobyku.domain.discounts
+pobyku.domain.discount_policy --> pobyku.domain.interfaces
+pobyku.domain.discounts --> pobyku.domain.interfaces
+pobyku.domain.discounts --> pobyku.domain.money
+pobyku.domain.interfaces --> pobyku.domain.money
+pobyku.domain.menu --> pobyku.domain.interfaces
+pobyku.domain.menu --> pobyku.domain.menu_item
+pobyku.domain.menu_factory --> pobyku.domain.interfaces
+pobyku.domain.menu_factory --> pobyku.domain.menu_item
+pobyku.domain.menu_factory --> pobyku.domain.money
+pobyku.domain.menu_item --> pobyku.domain.money
+pobyku.domain.menu_repository --> pobyku.domain.interfaces
+pobyku.domain.menu_repository --> pobyku.domain.menu_item
+pobyku.domain.observers --> pobyku.domain.interfaces
+pobyku.domain.order --> pobyku.domain.interfaces
+pobyku.domain.order --> pobyku.domain.money
+pobyku.domain.order --> pobyku.domain.order_entries
+pobyku.domain.order_configurator --> pobyku.domain.interfaces
+pobyku.domain.order_configurator --> pobyku.domain.order_item
+pobyku.domain.order_entries --> pobyku.domain.interfaces
+pobyku.domain.order_entries --> pobyku.domain.money
+pobyku.domain.order_events --> pobyku.domain.interfaces
+pobyku.domain.order_item --> pobyku.domain.interfaces
+pobyku.domain.order_pricing --> pobyku.domain.interfaces
+pobyku.domain.order_pricing --> pobyku.domain.money
+pobyku.domain.services --> pobyku.domain.addons
+pobyku.domain.services --> pobyku.domain.cart
+pobyku.domain.services --> pobyku.domain.clock
+pobyku.domain.services --> pobyku.domain.discount_policy
+pobyku.domain.services --> pobyku.domain.discounts
+pobyku.domain.services --> pobyku.domain.interfaces
+pobyku.domain.services --> pobyku.domain.menu
+pobyku.domain.services --> pobyku.domain.menu_factory
+pobyku.domain.services --> pobyku.domain.menu_repository
+pobyku.domain.services --> pobyku.domain.observers
+pobyku.domain.services --> pobyku.domain.order
+pobyku.domain.services --> pobyku.domain.order_configurator
+pobyku.domain.services --> pobyku.domain.order_entries
+pobyku.domain.services --> pobyku.domain.order_events
+pobyku.domain.services --> pobyku.domain.order_pricing
+pobyku.ui.app --> pobyku.domain.interfaces
+pobyku.ui.app --> pobyku.domain.services
+@enduml

@@ -21,7 +21,8 @@ pytest
 ```
 
 ## Dokumentacja
-- `Sprawozdanie.pdf` — sprawozdanie z etapu 2 (rozdziały 1–2)
+- `Sprawozdanie.pdf` — sprawozdanie z rozdziałami 1–3 (aktualne po etapie 3)
+- `Sprawozdanie-etap3.docx` — źródłowa wersja edytowalna sprawozdania
 - `DOC/ARCHITECTURE.md` — architektura i decyzje projektowe
 - `DOC/WORK_PLAN.md` — plan pracy zespołu
 - `DOC/CHANGELOG.md` — historia zmian
